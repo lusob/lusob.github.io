@@ -489,6 +489,8 @@ def fetch_app(path):
     try:
         with urllib.request.urlopen(args.app + path, timeout=15) as res:
             body = res.read()
+            if not body and path:   # an empty copy (a bad Pages build) must not be cached nor served: keep the last good one
+                raise ValueError('empty')
             entry = (now, 200, res.headers.get('Content-Type') or guess_type(path), body)
     except urllib.error.HTTPError as e:
         entry = (now, e.code, 'text/plain', b'')
